@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="PHI Diary" />
+  <title>PHI Field Diary</title>
+  <link rel="manifest" href="/manifest.json" crossorigin="use-credentials" />
+  <link rel="icon" href="/icons/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <h1>PHI Field Diary</h1>
+      <p id="today-date" class="subtitle"></p>
+    </div>
+    <div id="sync-status" class="badge online">Online</div>
+  </header>
+
+  <nav class="tab-bar">
+    <button class="tab-btn active" data-tab="log-tab">Log Work</button>
+    <button class="tab-btn" data-tab="diary-tab">Today's Diary</button>
+    <button class="tab-btn" data-tab="summary-tab">Monthly MOH</button>
+    <button class="tab-btn" data-tab="areas-tab">Areas</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: LOG WORK -->
+    <section id="log-tab" class="tab-panel active">
+      <div class="switch-group">
+        <button type="button" class="mode-btn active" data-mode="event">Field Event / Inspection</button>
+        <button type="button" class="mode-btn" data-mode="vaccine">Vaccine Clinic</button>
+      </div>
+
+      <!-- Field Event Form -->
+      <form id="event-form" class="card form-section">
+        <h2>Log Field Event</h2>
+
+        <label for="ev-area">GN Division (Covered Area) *</label>
+        <select id="ev-area" required></select>
+
+        <label for="ev-type">Activity Type *</label>
+        <select id="ev-type" required>
+          <option value="Dengue / Larval Survey">Dengue / Larval Survey</option>
+          <option value="Food Hygiene Inspection">Food Hygiene Inspection</option>
+          <option value="Communicable Disease (H-544)">Communicable Disease (H-544)</option>
+          <option value="School / Awareness Program">School / Awareness Program</option>
+          <option value="Water / Sanitation Check">Water / Sanitation Check</option>
+          <option value="Other Field Duty">Other Field Duty</option>
+        </select>
+
+        <label for="ev-location">Place / Shop / School Name</label>
+        <input type="text" id="ev-location" placeholder="e.g., Main St Bakery / Ward 04" />
+
+        <div id="dengue-fields" class="row-2">
+          <div>
+            <label for="ev-checked">Houses Checked</label>
+            <input type="number" id="ev-checked" inputmode="numeric" min="0" value="0" />
+          </div>
+          <div>
+            <label for="ev-positive">Positive Breeding</label>
+            <input type="number" id="ev-positive" inputmode="numeric" min="0" value="0" />
+          </div>
+        </div>
+
+        <div id="participants-field" class="hidden">
+          <label for="ev-participants">Participants Count</label>
+          <input type="number" id="ev-participants" inputmode="numeric" min="0" value="0" />
+        </div>
+
+        <label for="ev-status">Action / Status</label>
+        <select id="ev-status">
+          <option value="Completed / Satisfactory">Completed / Satisfactory</option>
+          <option value="Notice / Warning Issued">Notice / Warning Issued</option>
+          <option value="Breeding Sites Destroyed">Breeding Sites Destroyed</option>
+          <option value="Investigated & Disinfected">Investigated &amp; Disinfected</option>
+          <option value="Follow-up Required">Follow-up Required</option>
+          <option value="Legal Action Initiated">Legal Action Initiated</option>
+        </select>
+
+        <label for="ev-summary">Quick Note (Optional)</label>
+        <textarea id="ev-summary" rows="2" placeholder="Short details if needed (no patient names)..."></textarea>
+
+        <button type="submit" class="primary-btn">Save Field Entry</button>
+      </form>
+
+      <!-- Vaccine Form -->
+      <form id="vaccine-form" class="card form-section hidden">
+        <h2>Log Vaccine Clinic</h2>
+
+        <label for="vac-area">GN Division (Clinic Area) *</label>
+        <select id="vac-area" required></select>
+
+        <label for="vac-location">Clinic Center Name</label>
+        <input type="text" id="vac-location" placeholder="e.g., MOH Clinic / Community Hall" />
+
+        <label for="vac-type">Vaccine / Antigen *</label>
+        <select id="vac-type" required>
+          <option value="Pentavalent (DTP-HepB-Hib)">Pentavalent (DTP-HepB-Hib)</option>
+          <option value="OPV (Oral Polio)">OPV (Oral Polio)</option>
+          <option value="fIPV (Fractional IPV)">fIPV (Fractional IPV)</option>
+          <option value="MMR (Measles, Mumps, Rubella)">MMR (Measles, Mumps, Rubella)</option>
+          <option value="JE (Japanese Encephalitis)">JE (Japanese Encephalitis)</option>
+          <option value="DTP (4th Dose)">DTP (4th Dose)</option>
+          <option value="Td (Tetanus-Diphtheria)">Td (Tetanus-Diphtheria)</option>
+          <option value="BCG">BCG</option>
+          <option value="HPV">HPV</option>
+        </select>
+
+        <label for="vac-batch">Batch Number</label>
+        <input type="text" id="vac-batch" placeholder="e.g., B2026-88A" />
+
+        <div class="row-2">
+          <div>
+            <label for="vac-doses">Doses Given *</label>
+            <input type="number" id="vac-doses" inputmode="numeric" min="1" required placeholder="0" />
+          </div>
+          <div>
+            <label for="vac-wastage">Open Vial Wastage</label>
+            <input type="number" id="vac-wastage" inputmode="numeric" min="0" value="0" />
+          </div>
+        </div>
+
+        <button type="submit" class="primary-btn">Save Vaccine Log</button>
+      </form>
+    </section>
+
+    <!-- TAB 2: TODAY'S DIARY -->
+    <section id="diary-tab" class="tab-panel">
+      <div class="section-header">
+        <h2>Today's Pocket Diary</h2>
+        <button id="sync-now-btn" class="small-btn" type="button">Sync Now</button>
+      </div>
+      <div id="pending-banner" class="alert-box hidden">
+        You have offline records waiting to sync.
+      </div>
+      <div id="diary-list" class="feed-list"></div>
+    </section>
+
+    <!-- TAB 3: MONTHLY SUMMARY -->
+    <section id="summary-tab" class="tab-panel">
+      <div class="section-header">
+        <h2>Monthly MOH Summary</h2>
+        <input type="month" id="summary-month" />
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-num" id="stat-houses">0</span>
+          <span class="stat-label">Houses Checked</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num" id="stat-positive">0</span>
+          <span class="stat-label">Positive Sites</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num" id="stat-doses">0</span>
+          <span class="stat-label">Vaccine Doses</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num" id="stat-events">0</span>
+          <span class="stat-label">Total Field Events</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Vaccines by Type</h3>
+        <ul id="vaccine-breakdown" class="breakdown-list"></ul>
+      </div>
+
+      <div class="card">
+        <h3>Food Inspections by Status</h3>
+        <ul id="food-breakdown" class="breakdown-list"></ul>
+      </div>
+
+      <div class="card">
+        <h3>Activities by Category</h3>
+        <ul id="event-breakdown" class="breakdown-list"></ul>
+      </div>
+    </section>
+
+    <!-- TAB 4: COVERED AREAS -->
+    <section id="areas-tab" class="tab-panel">
+      <form id="area-form" class="card">
+        <h2>Add Covered GN Division</h2>
+        <label for="area-gn">GN Division Name *</label>
+        <input type="text" id="area-gn" required placeholder="e.g., Weligampitiya North" />
+
+        <label for="area-range">PHI Range *</label>
+        <input type="text" id="area-range" required placeholder="e.g., Ja-Ela PHI Range II" />
+
+        <label for="area-pop">Target Population</label>
+        <input type="number" id="area-pop" inputmode="numeric" min="0" placeholder="e.g., 3200" />
+
+        <button type="submit" class="primary-btn">Add Area</button>
+        <p class="hint">Areas can only be added while online.</p>
+      </form>
+
+      <div class="card">
+        <h3>My Assigned Areas</h3>
+        <ul id="areas-list" class="breakdown-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+name = "phi-field-tracker"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "public"
+
+# Paste the database_id printed by:  npx wrangler d1 create phi-field-db
+[[d1_databases]]
+binding = "DB"
+database_name = "phi-field-db"
+database_id = "facebd43-a0a9-4360-b495-28aa3816a25e"
