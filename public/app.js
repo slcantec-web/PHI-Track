@@ -102,9 +102,10 @@ async function postJSON(endpoint, payload) {
 /* ---------- startup ---------- */
 
 document.addEventListener('DOMContentLoaded', () => {
-  $('today-date').textContent = new Date().toLocaleDateString('en-GB', {
-    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
-  });
+  const today = new Date();
+  $('date-day').textContent = today.getDate();
+  $('date-weekday').textContent = today.toLocaleDateString('en-GB', { weekday: 'long' });
+  $('date-monthyear').textContent = today.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
   $('summary-month').value = localDate().slice(0, 7);
 
   initNavigation();
@@ -239,15 +240,18 @@ function renderAreas(areas) {
 
   $('areas-list').innerHTML = areas.length
     ? areas.map((a) => {
-        const sub = [a.ds_division, a.phi_range].filter(Boolean).join(' · ');
+        const sub = [a.ds_division, a.phi_range].filter(Boolean).join(', ');
+        const inUse = Number(a.record_count) > 0;
         return `
         <li>
           <span>
             <strong>${esc(a.gn_division)}</strong>
             ${a.name_si ? `<span class="si" lang="si">${esc(a.name_si)}</span>` : ''}
-            ${sub ? `<br><small>${esc(sub)}</small>` : ''}
+            ${sub ? `<br><small class="hint">${esc(sub)}</small>` : ''}
           </span>
-          <button type="button" class="link-btn remove-area" data-id="${esc(a.id)}">Remove</button>
+          ${inUse
+            ? '<span class="tag lock">In use</span>'
+            : `<button type="button" class="link-btn remove-area" data-id="${esc(a.id)}">Remove</button>`}
         </li>`;
       }).join('')
     : '<li><span>No areas added yet</span></li>';
@@ -282,6 +286,18 @@ async function handleAreaSubmit(e) {
   }
 }
 
+// Returns { ok: true } or { ok: false, error }. The server refuses when the area has entries.
+async function deleteArea(id) {
+  try {
+    const res = await fetch(`${EP.AREAS}?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+    if (res.ok && isJson(res)) return { ok: true };
+    const body = isJson(res) ? await res.json().catch(() => ({})) : {};
+    return { ok: false, error: body.error || 'Could not remove the area. Try again.' };
+  } catch {
+    return { ok: false, error: 'Could not reach the server. Try again.' };
+  }
+}
+
 async function removeArea(id) {
   if (!navigator.onLine) {
     showToast('Go online to remove an area.');
@@ -289,18 +305,9 @@ async function removeArea(id) {
   }
   const area = getLocal(KEYS.AREAS).find((a) => String(a.id) === String(id));
   if (!confirm(`Remove ${area ? area.gn_division : 'this area'} from your list?`)) return;
-  try {
-    const res = await fetch(`${EP.AREAS}?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
-    if (res.ok && isJson(res)) {
-      showToast('Area removed.');
-      await loadAreas();
-      return;
-    }
-    const body = isJson(res) ? await res.json().catch(() => ({})) : {};
-    showToast(body.error || 'Could not remove the area. Try again.');
-  } catch {
-    showToast('Could not reach the server. Try again.');
-  }
+  const result = await deleteArea(id);
+  showToast(result.ok ? 'Area removed.' : result.error);
+  if (result.ok) await loadAreas();
 }
 
 /* ---------- saving records ---------- */
@@ -371,7 +378,8 @@ async function handleVaccineSubmit(e) {
     vaccine_type: $('vac-type').value,
     batch_number: $('vac-batch').value.trim(),
     doses_given: Number($('vac-doses').value),
-    wastage_count: Number($('vac-wastage').value || 0)
+    wastage_count: Number($('vac-wastage').value || 0),
+    logged_time: localTime()      // only used to order the diary while the entry is pending
   };
 
   const saved = await submitRecord(EP.VACCINES, payload);
@@ -455,54 +463,73 @@ async function onMonthChange() {
 
 /* ---------- views ---------- */
 
+// The server stamps records in UTC ('YYYY-MM-DD HH:MM:SS'); show them in local time.
+function createdTime(value) {
+  if (!value) return '';
+  const d = new Date(String(value).replace(' ', 'T') + 'Z');
+  return isNaN(d) ? '' : localTime(d);
+}
+
 function renderTodayDiary() {
   const today = localDate();
   const areaMap = Object.fromEntries(getLocal(KEYS.AREAS).map((a) => [String(a.id), a.gn_division]));
   const areaName = (id) => areaMap[String(id)] || 'Area';
-
-  const events = getEvents()
-    .filter((e) => e.event_date === today)
-    .sort((a, b) => String(b.event_time || '').localeCompare(String(a.event_time || '')));
-  const vaccines = getVaccines().filter((v) => v.record_date === today);
+  const num = (v) => Number(v) || 0;
 
   $('pending-banner').classList.toggle('hidden', getLocal(KEYS.PENDING).length === 0);
 
-  const items = [
-    ...events.map((e) => ({
-      time: e.event_time || 'Today',
-      pending: e._pending,
-      title: `${e.event_type} — ${areaName(e.area_id)}`,
-      detail: `${e.location_name ? e.location_name + ' | ' : ''}${e.action_status || ''}` +
-        (Number(e.houses_checked) ? ` (${e.houses_checked} checked, ${e.positive_findings} +ve)` : '') +
-        (Number(e.participants_count) ? ` (${e.participants_count} participants)` : '')
-    })),
-    ...vaccines.map((v) => ({
-      time: 'Clinic',
-      pending: v._pending,
-      title: `Vaccine: ${v.vaccine_type} — ${areaName(v.area_id)}`,
-      detail: `Doses Given: ${v.doses_given} | Wastage: ${v.wastage_count}` +
-        (v.batch_number ? ` | Batch: ${v.batch_number}` : '')
-    }))
-  ];
+  const entries = [
+    ...getEvents().filter((e) => e.event_date === today).map((e) => {
+      const figures = [];
+      if (num(e.houses_checked)) figures.push(`${num(e.houses_checked)} houses checked`);
+      if (num(e.positive_findings)) figures.push(`<span class="alert">${num(e.positive_findings)} positive</span>`);
+      if (num(e.participants_count)) figures.push(`${num(e.participants_count)} participants`);
+      return {
+        time: e.event_time || createdTime(e.created_at),
+        pending: e._pending,
+        title: e.event_type,
+        where: [areaName(e.area_id), e.location_name].filter(Boolean).join(', '),
+        figures: figures.join(', '),      // built only from numbers and fixed text
+        note: e.action_status
+      };
+    }),
+    ...getVaccines().filter((v) => v.record_date === today).map((v) => {
+      const figures = [`${num(v.doses_given)} doses given`];
+      if (num(v.wastage_count)) figures.push(`${num(v.wastage_count)} wasted`);
+      return {
+        time: v.logged_time || createdTime(v.created_at),
+        pending: v._pending,
+        title: `Vaccine: ${v.vaccine_type}`,
+        where: [areaName(v.area_id), v.clinic_location].filter(Boolean).join(', '),
+        figures: figures.join(', '),
+        note: v.batch_number ? `Batch ${v.batch_number}` : ''
+      };
+    })
+  ].sort((a, b) => String(b.time || '').localeCompare(String(a.time || '')));
 
-  const container = $('diary-list');
-  if (items.length === 0) {
-    container.innerHTML = '<div class="card"><p>No entries logged today yet.</p></div>';
+  const list = $('diary-list');
+  if (entries.length === 0) {
+    list.innerHTML = '<li class="entry-empty">Nothing logged today yet. Use Log work to add your first entry.</li>';
     return;
   }
 
-  container.innerHTML = items.map((item) => `
-    <div class="feed-item ${item.pending ? 'pending' : ''}">
-      <div class="feed-meta">${esc(item.time)} ${item.pending ? '• Pending Sync' : '• Synced'}</div>
-      <div class="feed-title">${esc(item.title)}</div>
-      <div class="feed-detail">${esc(item.detail)}</div>
-    </div>
-  `).join('');
+  list.innerHTML = entries.map((x) => `
+    <li class="entry ${x.pending ? 'pending' : ''}">
+      <time>${esc(x.time || '--:--')}</time>
+      <div class="entry-body">
+        <div class="entry-title">${esc(x.title)}</div>
+        <div class="entry-where">${esc(x.where)}</div>
+        ${x.figures ? `<div class="entry-figures">${x.figures}</div>` : ''}
+        ${x.note ? `<div class="entry-note">${esc(x.note)}</div>` : ''}
+        ${x.pending ? '<span class="stamp">Waiting to sync</span>' : '<span class="saved">Saved</span>'}
+      </div>
+    </li>`).join('');
 }
 
 function renderBreakdown(id, entries, empty) {
   $(id).innerHTML = entries.length
-    ? entries.map(([label, value]) => `<li><span>${esc(label)}</span><strong>${esc(value)}</strong></li>`).join('')
+    ? entries.map(([label, value]) =>
+        `<li><span>${esc(label)}</span><i class="leader" aria-hidden="true"></i><strong>${esc(value)}</strong></li>`).join('')
     : `<li><span>${esc(empty)}</span></li>`;
 }
 
@@ -527,8 +554,8 @@ function renderMonthlySummary() {
   });
   renderBreakdown(
     'vaccine-breakdown',
-    Object.entries(vac).map(([k, v]) => [k, `${v.doses} doses · ${v.wastage} wasted`]),
-    'No vaccine records this month'
+    Object.entries(vac).map(([k, v]) => [k, `${v.doses} doses, ${v.wastage} wasted`]),
+    'No vaccine entries this month'
   );
 
   const food = {};
@@ -548,7 +575,7 @@ function renderMonthlySummary() {
   });
   renderBreakdown(
     'event-breakdown',
-    Object.entries(ev).map(([k, v]) => [k, `${v} logs`]),
-    'No field events this month'
+    Object.entries(ev).map(([k, v]) => [k, `${v} ${v === 1 ? 'entry' : 'entries'}`]),
+    'No field entries this month'
   );
 }

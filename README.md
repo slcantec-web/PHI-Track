@@ -18,6 +18,7 @@ phi-field-tracker/
 │   ├── sw.js                # service worker (offline app shell)
 │   ├── manifest.json
 │   ├── data/gn-list.json    # GN divisions used by the picker (generated)
+│   ├── fonts/               # Atkinson Hyperlegible (SIL OFL), bundled for offline use
 │   └── icons/               # PWA + iOS icons
 ├── functions/api/           # Pages Functions (backend)
 │   ├── areas.js             # GET / POST (one or many) / DELETE covered GN divisions
@@ -95,7 +96,7 @@ Open the live URL in Chrome (Android) or Safari (iOS) → sign in with the email
 
 ## GN Division list (English + Sinhala)
 
-The Areas tab has a searchable picker: filter by District and DS Division, or type part of a name in English or Sinhala (or a GN code). Tick several divisions and add them in one go. Already-added divisions are marked **Added**, and a wrongly added area can be removed again (unless it already has records). The list is bundled with the app, so searching works offline. Tamil names are deliberately not included.
+The Areas tab has a searchable picker: filter by District and DS Division, or type part of a name in English or Sinhala (or a GN code). Tick several divisions and tap **Save changes** to add them in one go. Divisions you already added are marked **Added**; untick one and save to remove it again. An area that already has entries is marked **In use** and can't be removed. The list is bundled with the app, so searching works offline. Tamil names are deliberately not included.
 
 The bundled list currently covers **Gampaha District only** (1,177 GN divisions, 13 DS divisions). To add Colombo and Kalutara:
 
@@ -131,7 +132,7 @@ Open the printed `localhost` URL.
 
 ## Updating the app
 
-After changing any file in `public/`, bump `CACHE_NAME` in `public/sw.js` (currently `phi-diary-v3`) so phones pick up the new version. Then `git push` — Pages redeploys automatically.
+After changing any file in `public/`, bump `CACHE_NAME` in `public/sw.js` (currently `phi-diary-v4`) so phones pick up the new version. Then `git push` — Pages redeploys automatically.
 
 ## Ideas for later
 

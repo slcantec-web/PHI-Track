@@ -1,9 +1,15 @@
 const json = (body, status = 200) => Response.json(body, { status });
 const str = (v, max = 200) => String(v ?? "").trim().slice(0, max);
 
+// record_count = how many field events + vaccine entries use this area.
+// The app locks areas with entries; DELETE enforces the same rule on the server.
 export async function onRequestGet({ env }) {
   const { results } = await env.DB.prepare(
-    "SELECT * FROM covered_areas ORDER BY gn_division ASC"
+    `SELECT a.*,
+            (SELECT COUNT(*) FROM field_events e WHERE e.area_id = a.id)
+          + (SELECT COUNT(*) FROM vaccine_records v WHERE v.area_id = a.id) AS record_count
+       FROM covered_areas a
+      ORDER BY a.gn_division ASC`
   ).all();
   return json(results);
 }

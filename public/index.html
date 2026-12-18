@@ -3,47 +3,66 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f766e" />
+  <meta name="theme-color" content="#0a4f4a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="PHI Diary" />
   <title>PHI Field Diary</title>
   <link rel="manifest" href="/manifest.json" crossorigin="use-credentials" />
   <link rel="icon" href="/icons/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
   <header class="app-header">
-    <div>
-      <h1>PHI Field Diary</h1>
-      <p id="today-date" class="subtitle"></p>
+    <div class="datebox">
+      <span id="date-day" class="date-day"></span>
+      <div class="date-text">
+        <span id="date-weekday"></span>
+        <span id="date-monthyear"></span>
+      </div>
     </div>
-    <div id="sync-status" class="badge online">Online</div>
+    <div class="header-right">
+      <h1>PHI Field Diary</h1>
+      <div id="sync-status" class="badge online">Online</div>
+    </div>
   </header>
 
-  <nav class="tab-bar">
-    <button class="tab-btn active" data-tab="log-tab">Log Work</button>
-    <button class="tab-btn" data-tab="diary-tab">Today's Diary</button>
-    <button class="tab-btn" data-tab="summary-tab">Monthly MOH</button>
-    <button class="tab-btn" data-tab="areas-tab">Areas</button>
+  <nav class="tab-bar" aria-label="Main">
+    <button class="tab-btn active" data-tab="log-tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      Log work
+    </button>
+    <button class="tab-btn" data-tab="diary-tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zM9 9h6M9 13h6" /></svg>
+      Today
+    </button>
+    <button class="tab-btn" data-tab="summary-tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7" /></svg>
+      Monthly
+    </button>
+    <button class="tab-btn" data-tab="areas-tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.4" /></svg>
+      Areas
+    </button>
   </nav>
 
   <main class="container">
     <!-- TAB 1: LOG WORK -->
     <section id="log-tab" class="tab-panel active">
       <div class="switch-group">
-        <button type="button" class="mode-btn active" data-mode="event">Field Event / Inspection</button>
-        <button type="button" class="mode-btn" data-mode="vaccine">Vaccine Clinic</button>
+        <button type="button" class="mode-btn active" data-mode="event">Field work</button>
+        <button type="button" class="mode-btn" data-mode="vaccine">Vaccine clinic</button>
       </div>
 
       <!-- Field Event Form -->
       <form id="event-form" class="card form-section">
-        <h2>Log Field Event</h2>
+        <h2>Log field work</h2>
 
-        <label for="ev-area">GN Division (Covered Area) *</label>
+        <label for="ev-area">GN Division *</label>
         <select id="ev-area" required></select>
 
-        <label for="ev-type">Activity Type *</label>
+        <label for="ev-type">Activity *</label>
         <select id="ev-type" required>
           <option value="Dengue / Larval Survey">Dengue / Larval Survey</option>
           <option value="Food Hygiene Inspection">Food Hygiene Inspection</option>
@@ -53,26 +72,26 @@
           <option value="Other Field Duty">Other Field Duty</option>
         </select>
 
-        <label for="ev-location">Place / Shop / School Name</label>
-        <input type="text" id="ev-location" placeholder="e.g., Main St Bakery / Ward 04" />
+        <label for="ev-location">Place, shop or school</label>
+        <input type="text" id="ev-location" placeholder="e.g., Main St Bakery" />
 
         <div id="dengue-fields" class="row-2">
           <div>
-            <label for="ev-checked">Houses Checked</label>
+            <label for="ev-checked">Houses checked</label>
             <input type="number" id="ev-checked" inputmode="numeric" min="0" value="0" />
           </div>
           <div>
-            <label for="ev-positive">Positive Breeding</label>
+            <label for="ev-positive">Positive sites</label>
             <input type="number" id="ev-positive" inputmode="numeric" min="0" value="0" />
           </div>
         </div>
 
         <div id="participants-field" class="hidden">
-          <label for="ev-participants">Participants Count</label>
+          <label for="ev-participants">Participants</label>
           <input type="number" id="ev-participants" inputmode="numeric" min="0" value="0" />
         </div>
 
-        <label for="ev-status">Action / Status</label>
+        <label for="ev-status">Action taken</label>
         <select id="ev-status">
           <option value="Completed / Satisfactory">Completed / Satisfactory</option>
           <option value="Notice / Warning Issued">Notice / Warning Issued</option>
@@ -82,23 +101,23 @@
           <option value="Legal Action Initiated">Legal Action Initiated</option>
         </select>
 
-        <label for="ev-summary">Quick Note (Optional)</label>
-        <textarea id="ev-summary" rows="2" placeholder="Short details if needed (no patient names)..."></textarea>
+        <label for="ev-summary">Note (optional)</label>
+        <textarea id="ev-summary" rows="2" placeholder="Short details. No patient names."></textarea>
 
-        <button type="submit" class="primary-btn">Save Field Entry</button>
+        <button type="submit" class="primary-btn">Save entry</button>
       </form>
 
       <!-- Vaccine Form -->
       <form id="vaccine-form" class="card form-section hidden">
-        <h2>Log Vaccine Clinic</h2>
+        <h2>Log vaccine clinic</h2>
 
-        <label for="vac-area">GN Division (Clinic Area) *</label>
+        <label for="vac-area">GN Division *</label>
         <select id="vac-area" required></select>
 
-        <label for="vac-location">Clinic Center Name</label>
+        <label for="vac-location">Clinic centre</label>
         <input type="text" id="vac-location" placeholder="e.g., MOH Clinic / Community Hall" />
 
-        <label for="vac-type">Vaccine / Antigen *</label>
+        <label for="vac-type">Vaccine *</label>
         <select id="vac-type" required>
           <option value="Pentavalent (DTP-HepB-Hib)">Pentavalent (DTP-HepB-Hib)</option>
           <option value="OPV (Oral Polio)">OPV (Oral Polio)</option>
@@ -111,74 +130,74 @@
           <option value="HPV">HPV</option>
         </select>
 
-        <label for="vac-batch">Batch Number</label>
+        <label for="vac-batch">Batch number</label>
         <input type="text" id="vac-batch" placeholder="e.g., B2026-88A" />
 
         <div class="row-2">
           <div>
-            <label for="vac-doses">Doses Given *</label>
+            <label for="vac-doses">Doses given *</label>
             <input type="number" id="vac-doses" inputmode="numeric" min="1" required placeholder="0" />
           </div>
           <div>
-            <label for="vac-wastage">Open Vial Wastage</label>
+            <label for="vac-wastage">Wasted doses</label>
             <input type="number" id="vac-wastage" inputmode="numeric" min="0" value="0" />
           </div>
         </div>
 
-        <button type="submit" class="primary-btn">Save Vaccine Log</button>
+        <button type="submit" class="primary-btn">Save vaccine entry</button>
       </form>
     </section>
 
     <!-- TAB 2: TODAY'S DIARY -->
     <section id="diary-tab" class="tab-panel">
       <div class="section-header">
-        <h2>Today's Pocket Diary</h2>
-        <button id="sync-now-btn" class="small-btn" type="button">Sync Now</button>
+        <h2>Today's diary</h2>
+        <button id="sync-now-btn" class="small-btn" type="button">Sync now</button>
       </div>
       <div id="pending-banner" class="alert-box hidden">
-        You have offline records waiting to sync.
+        Some entries are saved on this phone and waiting to sync.
       </div>
-      <div id="diary-list" class="feed-list"></div>
+      <ul id="diary-list" class="log"></ul>
     </section>
 
     <!-- TAB 3: MONTHLY SUMMARY -->
     <section id="summary-tab" class="tab-panel">
       <div class="section-header">
-        <h2>Monthly MOH Summary</h2>
-        <input type="month" id="summary-month" />
+        <h2>Monthly summary</h2>
+        <input type="month" id="summary-month" aria-label="Month" />
       </div>
 
       <div class="stats-grid">
         <div class="stat-card">
           <span class="stat-num" id="stat-houses">0</span>
-          <span class="stat-label">Houses Checked</span>
+          <span class="stat-label">Houses checked</span>
         </div>
-        <div class="stat-card">
+        <div class="stat-card alert">
           <span class="stat-num" id="stat-positive">0</span>
-          <span class="stat-label">Positive Sites</span>
+          <span class="stat-label">Positive sites</span>
         </div>
         <div class="stat-card">
           <span class="stat-num" id="stat-doses">0</span>
-          <span class="stat-label">Vaccine Doses</span>
+          <span class="stat-label">Vaccine doses</span>
         </div>
         <div class="stat-card">
           <span class="stat-num" id="stat-events">0</span>
-          <span class="stat-label">Total Field Events</span>
+          <span class="stat-label">Field entries</span>
         </div>
       </div>
 
       <div class="card">
-        <h3>Vaccines by Type</h3>
+        <h3>Vaccines by type</h3>
         <ul id="vaccine-breakdown" class="breakdown-list"></ul>
       </div>
 
       <div class="card">
-        <h3>Food Inspections by Status</h3>
+        <h3>Food inspections by outcome</h3>
         <ul id="food-breakdown" class="breakdown-list"></ul>
       </div>
 
       <div class="card">
-        <h3>Activities by Category</h3>
+        <h3>Activities</h3>
         <ul id="event-breakdown" class="breakdown-list"></ul>
       </div>
     </section>
@@ -186,43 +205,39 @@
     <!-- TAB 4: COVERED AREAS -->
     <section id="areas-tab" class="tab-panel">
       <div class="card" id="gn-picker">
-        <h2>Find my GN Divisions</h2>
-        <p class="hint">Search in English or සිංහල, tick your divisions, then tap Add.</p>
+        <h2>My GN Divisions</h2>
+        <p class="hint">Search in English or සිංහල. Tick a division to add it, untick one you added to remove it, then tap Save changes.</p>
 
-        <div class="row-2">
-          <div>
-            <label for="gn-district">District</label>
-            <select id="gn-district"></select>
-          </div>
-          <div>
-            <label for="gn-ds">DS Division</label>
-            <select id="gn-ds"></select>
-          </div>
-        </div>
+        <label for="gn-district">District</label>
+        <select id="gn-district"></select>
+
+        <label for="gn-ds">DS Division</label>
+        <select id="gn-ds"></select>
 
         <label for="gn-search">Search</label>
         <input type="search" id="gn-search" autocomplete="off" autocapitalize="off" spellcheck="false"
-               placeholder="Type a name or GN code…" />
+               placeholder="Name or GN code" />
 
         <p id="gn-count" class="hint" aria-live="polite"></p>
         <ul id="gn-results" class="gn-list"></ul>
 
-        <label for="gn-phi-range">My PHI Range (optional)</label>
+        <label for="gn-phi-range">PHI Range for new areas (optional)</label>
         <input type="text" id="gn-phi-range" placeholder="e.g., Ja-Ela PHI Range II" />
 
-        <button type="button" id="gn-add-btn" class="primary-btn" disabled>Add selected areas</button>
-        <p class="hint">Areas can only be added while online.</p>
+        <p id="gn-changes" class="hint" aria-live="polite"></p>
+        <button type="button" id="gn-add-btn" class="primary-btn" disabled>Save changes</button>
+        <p class="hint">Areas can only be changed while online. An area that already has entries can't be removed.</p>
       </div>
 
       <div class="card">
-        <h3>My Assigned Areas</h3>
+        <h3>Assigned areas</h3>
         <ul id="areas-list" class="breakdown-list"></ul>
       </div>
 
       <details class="card">
         <summary>Can't find it? Add a GN Division by hand</summary>
         <form id="area-form">
-          <label for="area-gn">GN Division Name (English) *</label>
+          <label for="area-gn">GN Division name (English) *</label>
           <input type="text" id="area-gn" required placeholder="e.g., Weligampitiya North" />
 
           <label for="area-si">Name in Sinhala (optional)</label>
@@ -231,10 +246,10 @@
           <label for="area-range">PHI Range (optional)</label>
           <input type="text" id="area-range" placeholder="e.g., Ja-Ela PHI Range II" />
 
-          <label for="area-pop">Target Population</label>
+          <label for="area-pop">Target population</label>
           <input type="number" id="area-pop" inputmode="numeric" min="0" placeholder="e.g., 3200" />
 
-          <button type="submit" class="primary-btn">Add Area</button>
+          <button type="submit" class="primary-btn">Add area</button>
         </form>
       </details>
     </section>
