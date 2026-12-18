@@ -6,4 +6,4 @@ pages_build_output_dir = "public"
 [[d1_databases]]
 binding = "DB"
 database_name = "phi-field-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "facebd43-a0a9-4360-b495-28aa3816a25e"
