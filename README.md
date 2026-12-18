@@ -13,6 +13,7 @@ phi-field-tracker/
 ├── public/                  # static frontend (Pages build output)
 │   ├── index.html
 │   ├── style.css
+│   ├── ui.js                # themed dropdown menus and confirm dialog (no browser pop-ups)
 │   ├── app.js               # forms, offline queue, sync, monthly summary
 │   ├── gn-picker.js         # searchable GN Division picker (English + Sinhala)
 │   ├── sw.js                # service worker (offline app shell)
@@ -132,7 +133,7 @@ Open the printed `localhost` URL.
 
 ## Updating the app
 
-After changing any file in `public/`, bump `CACHE_NAME` in `public/sw.js` (currently `phi-diary-v4`) so phones pick up the new version. Then `git push` — Pages redeploys automatically.
+After changing any file in `public/`, bump `CACHE_NAME` in `public/sw.js` (currently `phi-diary-v5`) so phones pick up the new version. Then `git push` — Pages redeploys automatically.
 
 ## Ideas for later
 

@@ -53,13 +53,39 @@ function setLocal(key, data) {
   }
 }
 
+// Themed notification. Problems show in red and stay a little longer; tap it to dismiss.
+const ERROR_TOAST = /^(not saved|could not|go online|no internet|not removed|.*\b(is required|must be)\b|add your gn)/i;
 let toastTimer;
 function showToast(msg) {
   const toast = $('toast');
+  const isError = ERROR_TOAST.test(String(msg)) || /not removed|rejected|could not/i.test(String(msg));
   toast.textContent = msg;
+  toast.classList.toggle('error', isError);
   toast.classList.remove('hidden');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.add('hidden'), 3500);
+  toastTimer = setTimeout(() => toast.classList.add('hidden'), isError ? 5500 : 3500);
+}
+
+// Our own form check, so errors appear in the app's style instead of the browser's pop-up bubble.
+function validateForm(form) {
+  form.querySelectorAll('.invalid').forEach((x) => x.classList.remove('invalid'));
+  for (const el of form.querySelectorAll('[required]')) {
+    const value = String(el.value || '').trim();
+    const min = el.getAttribute('min');
+    const tooSmall = el.type === 'number' && value !== '' && min !== null && Number(value) < Number(min);
+    if (value !== '' && !tooSmall) continue;
+
+    const label = form.querySelector(`label[for="${el.id}"]`);
+    const name = label ? label.textContent.replace('*', '').trim() : 'This field';
+    const isArea = el.id === 'ev-area' || el.id === 'vac-area';
+    showToast(isArea ? 'Add your GN Divisions in the Areas tab first.'
+      : tooSmall ? `${name} must be ${min} or more.` : `${name} is required.`);
+
+    (el.closest('.dd') || el).classList.add('invalid');
+    (el._ddButton || el).focus();
+    return false;
+  }
+  return true;
 }
 
 const isJson = (res) => (res.headers.get('content-type') || '').includes('json');
@@ -106,7 +132,15 @@ document.addEventListener('DOMContentLoaded', () => {
   $('date-day').textContent = today.getDate();
   $('date-weekday').textContent = today.toLocaleDateString('en-GB', { weekday: 'long' });
   $('date-monthyear').textContent = today.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
-  $('summary-month').value = localDate().slice(0, 7);
+  fillMonthSelect();
+
+  // a field stops being marked as an error as soon as it is touched
+  const clearInvalid = (e) => {
+    const box = e.target.closest && (e.target.closest('.dd') || e.target);
+    if (box && box.classList) box.classList.remove('invalid');
+  };
+  document.addEventListener('input', clearInvalid);
+  document.addEventListener('change', clearInvalid);
 
   initNavigation();
   initFormToggles();
@@ -137,6 +171,19 @@ document.addEventListener('DOMContentLoaded', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   }
 });
+
+// Month picker: a themed dropdown of the last 3 years, newest first (replaces the browser's month picker).
+function fillMonthSelect() {
+  const now = new Date();
+  const options = [];
+  for (let i = 0; i < 36; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    const label = d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    options.push(`<option value="${value}">${esc(label)}</option>`);
+  }
+  $('summary-month').innerHTML = options.join('');
+}
 
 function initNavigation() {
   document.querySelectorAll('.tab-btn').forEach((btn) => {
@@ -261,6 +308,7 @@ function renderAreas(areas) {
 
 async function handleAreaSubmit(e) {
   e.preventDefault();
+  if (!validateForm(e.target)) return;
   if (!navigator.onLine) {
     showToast('Go online to add a new area.');
     return;
@@ -304,7 +352,13 @@ async function removeArea(id) {
     return;
   }
   const area = getLocal(KEYS.AREAS).find((a) => String(a.id) === String(id));
-  if (!confirm(`Remove ${area ? area.gn_division : 'this area'} from your list?`)) return;
+  const ok = await uiConfirm({
+    title: `Remove ${area ? area.gn_division : 'this area'}?`,
+    message: 'It will be taken off your assigned areas. You can add it again later.',
+    confirmText: 'Remove',
+    danger: true
+  });
+  if (!ok) return;
   const result = await deleteArea(id);
   showToast(result.ok ? 'Area removed.' : result.error);
   if (result.ok) await loadAreas();
@@ -339,6 +393,7 @@ async function submitRecord(endpoint, payload) {
 
 async function handleEventSubmit(e) {
   e.preventDefault();
+  if (!validateForm(e.target)) return;
   const btn = e.submitter;
   if (btn) btn.disabled = true;
 
@@ -368,6 +423,7 @@ async function handleEventSubmit(e) {
 
 async function handleVaccineSubmit(e) {
   e.preventDefault();
+  if (!validateForm(e.target)) return;
   const btn = e.submitter;
   if (btn) btn.disabled = true;
 

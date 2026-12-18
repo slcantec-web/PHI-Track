@@ -56,7 +56,7 @@
       </div>
 
       <!-- Field Event Form -->
-      <form id="event-form" class="card form-section">
+      <form id="event-form" class="card form-section" novalidate>
         <h2>Log field work</h2>
 
         <label for="ev-area">GN Division *</label>
@@ -108,7 +108,7 @@
       </form>
 
       <!-- Vaccine Form -->
-      <form id="vaccine-form" class="card form-section hidden">
+      <form id="vaccine-form" class="card form-section hidden" novalidate>
         <h2>Log vaccine clinic</h2>
 
         <label for="vac-area">GN Division *</label>
@@ -164,7 +164,7 @@
     <section id="summary-tab" class="tab-panel">
       <div class="section-header">
         <h2>Monthly summary</h2>
-        <input type="month" id="summary-month" aria-label="Month" />
+        <select id="summary-month" aria-label="Month"></select>
       </div>
 
       <div class="stats-grid">
@@ -236,7 +236,7 @@
 
       <details class="card">
         <summary>Can't find it? Add a GN Division by hand</summary>
-        <form id="area-form">
+        <form id="area-form" novalidate>
           <label for="area-gn">GN Division name (English) *</label>
           <input type="text" id="area-gn" required placeholder="e.g., Weligampitiya North" />
 
@@ -256,6 +256,7 @@
   </main>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="/ui.js"></script>
   <script src="/app.js"></script>
   <script src="/gn-picker.js"></script>
 </body>

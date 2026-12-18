@@ -1,9 +1,10 @@
 // Bump CACHE_NAME whenever you change app files so phones pick up the update.
-const CACHE_NAME = 'phi-diary-v4';
+const CACHE_NAME = 'phi-diary-v5';
 const ASSETS = [
   '/',
   '/index.html',
   '/style.css',
+  '/ui.js',
   '/app.js',
   '/gn-picker.js',
   '/data/gn-list.json',

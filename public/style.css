@@ -662,6 +662,300 @@ details.card > summary {
   transform: translateX(-50%);
 }
 
+/* ---------- themed dropdown menus (see ui.js) ---------- */
+
+.dd {
+  position: relative;
+}
+
+/* the real <select> stays in the page for forms, but is never shown */
+.dd-native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  pointer-events: none;
+}
+
+.dd-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 2px solid var(--field);
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 1rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dd-btn:focus-visible {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.25);
+}
+
+.dd-btn:disabled {
+  background: #f1f4f3;
+  color: var(--muted);
+}
+
+.dd-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dd-chevron {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.section-header .dd {
+  flex: 0 0 auto;
+  min-width: 11.5rem;
+}
+
+/* ---------- layers: bottom sheet and dialog ---------- */
+
+body.no-scroll {
+  overflow: hidden;
+}
+
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(18, 38, 43, 0.55);
+}
+
+.layer-center {
+  align-items: center;
+  padding: 24px;
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 600px;
+  max-height: 78vh;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--sheet);
+  border-radius: 16px 16px 0 0;
+  animation: sheet-up 0.18s ease-out;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 8px 8px 16px;
+}
+
+.sheet-head h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.sheet-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.sheet-close svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.dd-search {
+  width: auto;
+  margin: 0 16px 8px;
+}
+
+.dd-list {
+  flex: 1;
+  margin: 0;
+  overflow-y: auto;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+  -webkit-overflow-scrolling: touch;
+}
+
+.dd-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 54px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--rule);
+  cursor: pointer;
+}
+
+.dd-opt:focus {
+  outline: none;
+  background: var(--tint);
+}
+
+.dd-opt.selected {
+  background: var(--tint);
+  color: var(--teal-deep);
+  font-weight: 700;
+}
+
+.dd-opt.disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.dd-check {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--teal-deep);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dd-empty {
+  padding: 20px 16px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.modal {
+  width: 100%;
+  max-width: 380px;
+  padding: 20px;
+  background: var(--sheet);
+  border-radius: 12px;
+  animation: pop-in 0.15s ease-out;
+}
+
+.modal h3 {
+  margin-bottom: 8px;
+  font-size: 1.2rem;
+}
+
+.modal-text {
+  color: var(--muted);
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.modal-actions button {
+  flex: 1;
+  width: auto;
+  min-height: 50px;
+  margin-top: 0;
+}
+
+.secondary-btn {
+  background: #ffffff;
+  border: 2px solid var(--teal-deep);
+  border-radius: 10px;
+  color: var(--teal-deep);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.danger-btn {
+  background: var(--red);
+  border: none;
+  border-radius: 10px;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes pop-in {
+  from { transform: scale(0.96); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet, .modal { animation: none; }
+}
+
+/* ---------- form errors (replace the browser's validation bubbles) ---------- */
+
+input.invalid, textarea.invalid, .dd.invalid .dd-btn {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px rgba(179, 38, 30, 0.18);
+}
+
+.toast.error {
+  background: #7a1a14;
+}
+
+/* remove the last browser-styled controls: search clear button and number spinners */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input[type="search"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
 .hidden {
   display: none !important;
 }
