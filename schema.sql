@@ -3,16 +3,25 @@
 -- Apply to cloud: npx wrangler d1 execute phi-field-db --remote --file=./schema.sql
 
 -- 1. Master list of covered GN Divisions / PHI Ranges
+--    gn_code is the LIFe code from the official GN list (NULL for areas typed in by hand).
 CREATE TABLE IF NOT EXISTS covered_areas (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    gn_division TEXT NOT NULL,
-    phi_range TEXT NOT NULL,
+    gn_code TEXT,
+    gn_division TEXT NOT NULL,          -- English name
+    name_si TEXT,                       -- Sinhala name
+    ds_division TEXT,
+    district TEXT,
+    phi_range TEXT NOT NULL DEFAULT '',
     target_population INTEGER DEFAULT 0,
     notes TEXT,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
-CREATE UNIQUE INDEX IF NOT EXISTS idx_areas_unique
-    ON covered_areas (gn_division, phi_range);
+-- a GN division from the official list can only be added once;
+-- hand-typed areas are de-duplicated by name + PHI range
+CREATE UNIQUE INDEX IF NOT EXISTS idx_areas_gn_code
+    ON covered_areas (gn_code) WHERE gn_code IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_areas_manual
+    ON covered_areas (gn_division, phi_range) WHERE gn_code IS NULL;
 
 -- 2. Immunization / Vaccine Clinic Records
 --    client_id is generated on the phone; it makes offline re-sync safe

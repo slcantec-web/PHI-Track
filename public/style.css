@@ -319,6 +319,98 @@ input:focus, select:focus, textarea:focus {
   z-index: 50;
 }
 
+/* Sinhala text: give the glyphs room and a font that has them */
+.si {
+  font-family: "Noto Sans Sinhala", "Iskoola Pota", "Nirmala UI", "Sinhala MN", system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+/* GN division picker */
+.gn-list {
+  list-style: none;
+  max-height: 340px;
+  overflow-y: auto;
+  margin: 8px 0 4px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.gn-list li + li {
+  border-top: 1px solid #e2e8f0;
+}
+
+.gn-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  margin: 0;
+  padding: 8px 12px;
+  font-weight: 400;
+  font-size: 1rem;
+  color: #0f172a;
+  cursor: pointer;
+}
+
+.gn-item input[type="checkbox"] {
+  flex: none;
+  width: 24px;
+  min-height: 24px;
+  height: 24px;
+  accent-color: #0f766e;
+}
+
+.gn-item.selected {
+  background: #ecfdf5;
+}
+
+.gn-item.added {
+  background: #f8fafc;
+  color: #64748b;
+  cursor: default;
+}
+
+.gn-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.gn-main small {
+  display: block;
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+.tag {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.link-btn {
+  flex: none;
+  min-height: 40px;
+  padding: 0 10px;
+  background: none;
+  border: none;
+  color: #b91c1c;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+details.card > summary {
+  min-height: 32px;
+  font-weight: 600;
+  color: #0f766e;
+  cursor: pointer;
+}
+
 .hidden {
   display: none !important;
 }

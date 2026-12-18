@@ -185,29 +185,63 @@
 
     <!-- TAB 4: COVERED AREAS -->
     <section id="areas-tab" class="tab-panel">
-      <form id="area-form" class="card">
-        <h2>Add Covered GN Division</h2>
-        <label for="area-gn">GN Division Name *</label>
-        <input type="text" id="area-gn" required placeholder="e.g., Weligampitiya North" />
+      <div class="card" id="gn-picker">
+        <h2>Find my GN Divisions</h2>
+        <p class="hint">Search in English or සිංහල, tick your divisions, then tap Add.</p>
 
-        <label for="area-range">PHI Range *</label>
-        <input type="text" id="area-range" required placeholder="e.g., Ja-Ela PHI Range II" />
+        <div class="row-2">
+          <div>
+            <label for="gn-district">District</label>
+            <select id="gn-district"></select>
+          </div>
+          <div>
+            <label for="gn-ds">DS Division</label>
+            <select id="gn-ds"></select>
+          </div>
+        </div>
 
-        <label for="area-pop">Target Population</label>
-        <input type="number" id="area-pop" inputmode="numeric" min="0" placeholder="e.g., 3200" />
+        <label for="gn-search">Search</label>
+        <input type="search" id="gn-search" autocomplete="off" autocapitalize="off" spellcheck="false"
+               placeholder="Type a name or GN code…" />
 
-        <button type="submit" class="primary-btn">Add Area</button>
+        <p id="gn-count" class="hint" aria-live="polite"></p>
+        <ul id="gn-results" class="gn-list"></ul>
+
+        <label for="gn-phi-range">My PHI Range (optional)</label>
+        <input type="text" id="gn-phi-range" placeholder="e.g., Ja-Ela PHI Range II" />
+
+        <button type="button" id="gn-add-btn" class="primary-btn" disabled>Add selected areas</button>
         <p class="hint">Areas can only be added while online.</p>
-      </form>
+      </div>
 
       <div class="card">
         <h3>My Assigned Areas</h3>
         <ul id="areas-list" class="breakdown-list"></ul>
       </div>
+
+      <details class="card">
+        <summary>Can't find it? Add a GN Division by hand</summary>
+        <form id="area-form">
+          <label for="area-gn">GN Division Name (English) *</label>
+          <input type="text" id="area-gn" required placeholder="e.g., Weligampitiya North" />
+
+          <label for="area-si">Name in Sinhala (optional)</label>
+          <input type="text" id="area-si" lang="si" class="si" placeholder="සිංහල නම" />
+
+          <label for="area-range">PHI Range (optional)</label>
+          <input type="text" id="area-range" placeholder="e.g., Ja-Ela PHI Range II" />
+
+          <label for="area-pop">Target Population</label>
+          <input type="number" id="area-pop" inputmode="numeric" min="0" placeholder="e.g., 3200" />
+
+          <button type="submit" class="primary-btn">Add Area</button>
+        </form>
+      </details>
     </section>
   </main>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   <script src="/app.js"></script>
+  <script src="/gn-picker.js"></script>
 </body>
 </html>

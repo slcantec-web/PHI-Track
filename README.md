@@ -14,13 +14,18 @@ phi-field-tracker/
 │   ├── index.html
 │   ├── style.css
 │   ├── app.js               # forms, offline queue, sync, monthly summary
+│   ├── gn-picker.js         # searchable GN Division picker (English + Sinhala)
 │   ├── sw.js                # service worker (offline app shell)
 │   ├── manifest.json
+│   ├── data/gn-list.json    # GN divisions used by the picker (generated)
 │   └── icons/               # PWA + iOS icons
 ├── functions/api/           # Pages Functions (backend)
-│   ├── areas.js             # GET / POST covered GN divisions
+│   ├── areas.js             # GET / POST (one or many) / DELETE covered GN divisions
 │   ├── events.js            # GET / POST field events & inspections
 │   └── vaccines.js          # GET / POST EPI clinic records
+├── data/GN_List_Gampaha.xlsx   # source spreadsheet for the GN list
+├── tools/build_gn_list.py      # spreadsheet(s) -> public/data/gn-list.json
+├── migrations/                 # only for databases created before the picker existed
 ├── schema.sql               # D1 schema
 ├── wrangler.toml            # Pages + D1 binding config
 └── .gitignore
@@ -86,7 +91,27 @@ Until this is done, anyone with the URL can read and write the data.
 
 Open the live URL in Chrome (Android) or Safari (iOS) → sign in with the email PIN → **Add to Home Screen**.
 
-**First-time setup:** open the app once while online, go to the **Areas** tab and add the GN Division(s). After that, logging works fully offline.
+**First-time setup:** open the app once while online, go to the **Areas** tab, search for your GN Divisions, tick them and tap **Add selected areas**. After that, logging works fully offline.
+
+## GN Division list (English + Sinhala)
+
+The Areas tab has a searchable picker: filter by District and DS Division, or type part of a name in English or Sinhala (or a GN code). Tick several divisions and add them in one go. Already-added divisions are marked **Added**, and a wrongly added area can be removed again (unless it already has records). The list is bundled with the app, so searching works offline. Tamil names are deliberately not included.
+
+The bundled list currently covers **Gampaha District only** (1,177 GN divisions, 13 DS divisions). To add Colombo and Kalutara:
+
+1. Put their spreadsheets (same columns as `GN_List_Gampaha.xlsx`) into `data/`.
+2. `pip install openpyxl` then `python3 tools/build_gn_list.py`
+3. Bump `CACHE_NAME` in `public/sw.js`, commit and push.
+
+Any division that is not on the list can still be added by hand under **Can't find it? Add a GN Division by hand**.
+
+### Already created the database with the first version?
+
+Run this once (a fresh install does not need it):
+
+```bash
+wrangler d1 execute phi-field-db --remote --file=./migrations/001_gn_picker_columns.sql
+```
 
 ## Local testing
 
@@ -106,7 +131,7 @@ Open the printed `localhost` URL.
 
 ## Updating the app
 
-After changing any file in `public/`, bump `CACHE_NAME` in `public/sw.js` (`phi-diary-v2` → `v3`) so phones pick up the new version. Then `git push` — Pages redeploys automatically.
+After changing any file in `public/`, bump `CACHE_NAME` in `public/sw.js` (currently `phi-diary-v3`) so phones pick up the new version. Then `git push` — Pages redeploys automatically.
 
 ## Ideas for later
 

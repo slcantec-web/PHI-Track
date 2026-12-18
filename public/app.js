@@ -5,7 +5,8 @@ const KEYS = {
   EVENTS: 'phi_events_cache',
   VACCINES: 'phi_vaccines_cache',
   PENDING: 'phi_pending_queue',
-  LAST_AREA: 'phi_last_area'
+  LAST_AREA: 'phi_last_area',
+  PHI_RANGE: 'phi_range_last'
 };
 
 const EP = { AREAS: '/api/areas', EVENTS: '/api/events', VACCINES: '/api/vaccines' };
@@ -125,6 +126,11 @@ document.addEventListener('DOMContentLoaded', () => {
   $('summary-month').addEventListener('change', onMonthChange);
   $('ev-area').addEventListener('change', (e) => setLocal(KEYS.LAST_AREA, e.target.value));
   $('vac-area').addEventListener('change', (e) => setLocal(KEYS.LAST_AREA, e.target.value));
+  $('areas-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('.remove-area');
+    if (btn) removeArea(btn.dataset.id);
+  });
+  $('area-range').value = getLocal(KEYS.PHI_RANGE, '');
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -213,10 +219,14 @@ async function loadAreas() {
   }
 }
 
+function areaLabel(a) {
+  return a.name_si ? `${a.gn_division} · ${a.name_si}` : a.gn_division;
+}
+
 function renderAreas(areas) {
   const last = getLocal(KEYS.LAST_AREA, '');
   const options = areas.length
-    ? areas.map((a) => `<option value="${esc(a.id)}">${esc(a.gn_division)}</option>`).join('')
+    ? areas.map((a) => `<option value="${esc(a.id)}">${esc(areaLabel(a))}${a.ds_division ? ' (' + esc(a.ds_division) + ')' : ''}</option>`).join('')
     : '<option value="">Add a GN Division in the Areas tab first</option>';
 
   for (const id of ['ev-area', 'vac-area']) {
@@ -228,12 +238,21 @@ function renderAreas(areas) {
   }
 
   $('areas-list').innerHTML = areas.length
-    ? areas.map((a) => `
+    ? areas.map((a) => {
+        const sub = [a.ds_division, a.phi_range].filter(Boolean).join(' · ');
+        return `
         <li>
-          <span><strong>${esc(a.gn_division)}</strong><br><small>${esc(a.phi_range)}</small></span>
-          <span>Pop: ${esc(a.target_population || '-')}</span>
-        </li>`).join('')
+          <span>
+            <strong>${esc(a.gn_division)}</strong>
+            ${a.name_si ? `<span class="si" lang="si">${esc(a.name_si)}</span>` : ''}
+            ${sub ? `<br><small>${esc(sub)}</small>` : ''}
+          </span>
+          <button type="button" class="link-btn remove-area" data-id="${esc(a.id)}">Remove</button>
+        </li>`;
+      }).join('')
     : '<li><span>No areas added yet</span></li>';
+
+  if (typeof refreshGnPicker === 'function') refreshGnPicker();
 }
 
 async function handleAreaSubmit(e) {
@@ -242,19 +261,44 @@ async function handleAreaSubmit(e) {
     showToast('Go online to add a new area.');
     return;
   }
+  const phiRange = $('area-range').value.trim();
   const payload = {
     gn_division: $('area-gn').value.trim(),
-    phi_range: $('area-range').value.trim(),
+    name_si: $('area-si').value.trim(),
+    phi_range: phiRange,
     target_population: Number($('area-pop').value || 0)
   };
   const result = await postJSON(EP.AREAS, payload);
   if (result.status === 'ok') {
+    if (phiRange) setLocal(KEYS.PHI_RANGE, phiRange);
     e.target.reset();
+    $('area-range').value = phiRange;
     showToast('Area added.');
     await loadAreas();
   } else if (result.status === 'rejected') {
     showToast(result.error);
   } else {
+    showToast('Could not reach the server. Try again.');
+  }
+}
+
+async function removeArea(id) {
+  if (!navigator.onLine) {
+    showToast('Go online to remove an area.');
+    return;
+  }
+  const area = getLocal(KEYS.AREAS).find((a) => String(a.id) === String(id));
+  if (!confirm(`Remove ${area ? area.gn_division : 'this area'} from your list?`)) return;
+  try {
+    const res = await fetch(`${EP.AREAS}?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+    if (res.ok && isJson(res)) {
+      showToast('Area removed.');
+      await loadAreas();
+      return;
+    }
+    const body = isJson(res) ? await res.json().catch(() => ({})) : {};
+    showToast(body.error || 'Could not remove the area. Try again.');
+  } catch {
     showToast('Could not reach the server. Try again.');
   }
 }
